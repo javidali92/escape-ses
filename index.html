@@ -60,8 +60,6 @@ input[type=number]{width:100%;min-height:46px;font-size:17px;border:2px solid va
 <label for="vol">Səs səviyyəsi</label><input id="vol" type="range" min="0" max="100">
 <label for="rough">Kobudluq</label><input id="rough" type="range" min="0" max="100">
 <label class="chk"><input id="mix" type="checkbox"><span>Musiqi ilə birgə çal (telefon səssiz rejimdə olmamalıdır)</span></label>
-<label class="chk"><input id="greet" type="checkbox"><span>İngiliscə salamlama</span></label>
-<label class="chk"><input id="wx" type="checkbox"><span>Salamda hava məlumatı (təxmini yer Open-Meteo xidmətinə göndərilir)</span></label>
 <label for="l100">Yanacaq sərfiyyatı, litr / 100 km</label><input id="l100" type="number" inputmode="decimal" step="0.1" min="0">
 <label for="price">Yanacağın qiyməti, $ / litr</label><input id="price" type="number" inputmode="decimal" step="0.01" min="0">
 <p>Gedişlər yalnız bu telefonda saxlanır.</p>
@@ -70,7 +68,7 @@ input[type=number]{width:100%;min-height:46px;font-size:17px;border:2px solid va
 const $=i=>document.getElementById(i),root=document.documentElement,cl=(x,a,b)=>Math.min(b,Math.max(a,x));
 const TOP=[45,80,120,165,215,260],CFG={v8:{idle:750,red:6500,max:7},turbo:{idle:950,red:7500,max:8},m4:{idle:850,red:7200,max:8},ship:{idle:0,red:100,max:10}};
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x));return true}catch{return false}};
-const S={mode:'m4',vol:85,rough:75,mix:true,greet:true,wx:true,l100:5.9,price:1.6,...get('es-set',{})};
+const S={mode:'m4',vol:85,rough:75,mix:true,l100:5.9,price:1.6,...get('es-set',{})};
 let trips=get('es-trips',[]),T=null,ctx,A,on=false,v=0,gear=0,rpm=0,shiftT=0,thr=0,last=0,lastThr=0,boost=0;
 let gps={v:0,acc:0,t:0},fix=null,watch=null,lock=null,blip=0,saved=0;
 // One loop holds many engine cycles; playback rate then follows the revs.
@@ -156,20 +154,12 @@ function list(){
   $('trips').innerHTML=trips.length?trips.slice(0,30).map(t=>{const k=t.m/1000,mv=Math.max(1,t.s-t.w);
     return`<div class="trip"><svg viewBox="0 0 86 86" role="img" aria-label="Marşrut">${route(t.p)}</svg><b>${az(k)} km, ${Math.round(t.s/60)} dəq</b><span>${day(t.a)}. Orta ${Math.round(k/(mv/3600))} km/saat, dayanma ${Math.round(t.w/60)} dəq, yanacaq təxminən $${az(cost(k),2)}</span><button data-d="${t.a}">Sil</button></div>`}).join(''):'<p>Hələ gediş yoxdur. İlk gediş bitəndə marşrutu, vaxtı və xərci burada görünəcək.</p>';
 }
-const talk=x=>{if(!S.greet||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(x);u.lang='en-US';
-  const vs=speechSynthesis.getVoices().filter(q=>q.lang.startsWith('en'));u.voice=vs.find(q=>/Samantha|Ava|Allison/.test(q.name))||vs[0]||null;
-  if(ctx){A.duck=true;gainNow();u.onend=u.onerror=()=>{A.duck=false;gainNow()};setTimeout(()=>{if(A.duck){A.duck=false;gainNow()}},9000)}speechSynthesis.speak(u)};
-const gainNow=()=>{if(ctx)set(A.master.gain,(S.vol/100)**1.5*.6*(A.duck?.25:1),.08)};
-async function weather(p){
-  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.la.toFixed(1)}&longitude=${p.lo.toFixed(1)}&current=temperature_2m,precipitation`);
-    const c=(await r.json()).current,t=Math.round(c.temperature_2m);if(!on||!Number.isFinite(t))return;
-    talk(`It's ${t<0?'minus '+-t:t} degrees outside${t<=3?', watch for ice':c.precipitation>0?', and the road may be wet':''}.`)}catch{}
-}
+const gainNow=()=>{if(ctx)set(A.master.gain,(S.vol/100)**1.5*.6*1,.08)};
 function onFix(g){
   const c=g.coords,n={la:c.latitude,lo:c.longitude,t:g.timestamp};
   if(!on||!T)return;
   if(c.accuracy>60){$('msg').textContent='GPS siqnalı zəifdir';return}
-  if(!fix){fix=n;T.p.push([+n.la.toFixed(5),+n.lo.toFixed(5)]);$('msg').textContent='';if(S.wx)weather(n);return}
+  if(!fix){fix=n;T.p.push([+n.la.toFixed(5),+n.lo.toFixed(5)]);$('msg').textContent='';return}
   const dt=(n.t-fix.t)/1000;if(dt<.2)return;
   const d=dist(fix,n);let sp=c.speed!=null&&c.speed>=0?c.speed:d/dt;if(sp<.7)sp=0;if(sp>70)return;
   const kmh=sp*3.6;gps.acc=dt<4?gps.acc*.35+.65*(kmh-gps.v)/dt:0;gps.v=kmh;gps.t=performance.now();
@@ -184,7 +174,6 @@ function start(){
   if(!ctx)build();ctx.resume();on=true;gainNow();blip=.45;v=0;gear=0;gps={v:0,acc:0,t:0};fix=null;
   T={a:Date.now(),s:0,m:0,w:0,p:[]};root.classList.add('run');$('go').textContent='Gedişi bitir';
   $('msg').textContent='GPS siqnalı axtarılır';scrollTo(0,0);
-  const h=new Date().getHours();talk(h<5?'Good evening!':h<12?'Good morning!':h<18?'Good afternoon!':'Good evening!');
   if(navigator.geolocation)watch=navigator.geolocation.watchPosition(onFix,gpsErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});else $('msg').textContent='Bu brauzerdə GPS yoxdur';
   wake();
 }
@@ -193,8 +182,6 @@ function stop(){
   T.s=(Date.now()-T.a)/1000;const done=T;on=false;T=null;if(watch!=null)navigator.geolocation.clearWatch(watch);lock?.release?.().catch(()=>{});lock=null;
   root.classList.remove('run');$('go').textContent='Gedişi başlat';keep(done);list();
   $('msg').textContent=done.m>=100?'Gediş saxlandı':'100 metrdən qısa gediş saxlanmadı';
-  const t0=new Date().toDateString(),km=trips.filter(t=>new Date(t.a).toDateString()===t0).reduce((s,t)=>s+t.m/1000,0),k=km<10?Math.round(km*10)/10:Math.round(km);
-  talk(km>=.1?`Goodbye! You drove ${k} ${k===1?'kilometre':'kilometres'} today.`:'Goodbye!');
 }
 function step(now){
   const dt=Math.min(.05,(now-last)/1000||0);last=now;
@@ -223,7 +210,7 @@ $('modes').onclick=e=>{if(e.target.dataset.v)mode(e.target.dataset.v)};
 $('go').onclick=()=>on?stop():start();
 $('trips').onclick=e=>{const b=e.target,d=b.dataset.d;if(!d)return;if(b.dataset.ok){trips=trips.filter(t=>t.a!==+d);put('es-trips',trips);list()}else{b.dataset.ok=1;b.textContent='Silinsin? Yenə bas'}};
 for(const k of['vol','rough','l100','price']){$(k).value=S[k];$(k).oninput=e=>{const x=parseFloat(e.target.value);if(Number.isFinite(x)&&x>=0){S[k]=x;save();gainNow();if(k==='l100'||k==='price')list()}}}
-for(const k of['mix','greet','wx']){$(k).checked=S[k];$(k).onchange=e=>{S[k]=e.target.checked;save()}}
+for(const k of['mix']){$(k).checked=S[k];$(k).onchange=e=>{S[k]=e.target.checked;save()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on){ctx.resume();wake()}else if(T)put('es-now',T)});
 const cut=get('es-now',null);if(cut)keep(cut);
 mode(S.mode);list();requestAnimationFrame(step);

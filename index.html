@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8"><title>Escape Səs</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Escape Səs"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light;--bg:#a3121c;--ink:#fff;--face:#7d0a13;--hot:#ffd9a8}
+:root[data-m=turbo]{--bg:#ffd21f;--ink:#17150f;--face:#f2b900;--hot:#c4160a}
+:root[data-m=m4]{--bg:#1b4a9c;--ink:#fff;--face:#12346f;--hot:#ffc2ae}
+:root[data-m=ship]{--bg:#0b5563;--ink:#effcff;--face:#073f4a;--hot:#ffb3a1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif;overflow-x:clip;transition:background .3s}
+main{max-width:1040px;margin:auto;padding:18px max(16px,4vw) 36px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border:2px solid var(--ink);background:none;border-radius:10px;font-weight:650;padding:6px 10px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+h1{font-size:clamp(28px,6vw,46px);font-stretch:118%;font-weight:800;line-height:1.05;margin:0 0 14px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+main{padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:620px}
+h2{font-size:20px;margin:28px 0 10px}p{margin:8px 0}
+.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+#dial{display:block;width:min(100%,430px,56vh);margin:12px auto}
+#dial text{fill:var(--ink);text-anchor:middle;font-family:system-ui,sans-serif}
+#go{width:100%;min-height:68px;font-size:21px;background:var(--ink);color:var(--bg)}
+#msg{min-height:24px;text-align:center;font-weight:600}
+.run .idle{display:none}
+.live.sum{display:none;text-align:center}.run .live.sum{display:grid}
+.live b,.sum b{display:block;font-size:28px;line-height:1.1}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
+label{display:block;font-weight:600;margin-top:10px}
+input[type=number]{width:100%;min-height:46px;font-size:17px;border:2px solid var(--ink);border-radius:10px;background:var(--face);padding:6px 12px}
+.chk{display:flex;gap:12px;align-items:center;min-height:46px}.chk input{width:24px;height:24px;flex:none;accent-color:var(--ink)}
+.trip{background:var(--face);border-radius:14px;padding:14px;margin-top:10px;display:grid;grid-template-columns:86px minmax(0,1fr);gap:4px 14px}
+.trip svg{width:86px;height:86px;grid-row:span 3}.trip b{font-size:20px}
+.trip button{justify-self:start;min-height:44px;border-width:1px;font-size:14px}
+</style></head><body><main id="app">
+<h1 class="idle">Escape Səs</h1>
+<div class="idle"><div class="row four" id="modes" role="group" aria-label="Səs">
+<button data-v="v8" aria-pressed="true">V8</button><button data-v="turbo" aria-pressed="false">Turbo idman</button><button data-v="m4" aria-pressed="false">M4 tipli</button><button data-v="ship" aria-pressed="false">Kosmik gəmi</button></div>
+</div>
+<svg id="dial" viewBox="0 0 300 290" role="img" aria-label="Dövr göstəricisi">
+<circle cx="150" cy="150" r="140" fill="var(--face)"/><g id="ticks"></g>
+<g id="needle" transform="rotate(-130 150 150)"><path d="M146.5 150 149 32h2l2.500 118z" fill="var(--hot)"/></g>
+<circle cx="150" cy="150" r="52" fill="var(--bg)"/>
+<text id="spd" x="150" y="160" font-size="44" font-weight="800">0</text><text x="150" y="180" font-size="14">km/saat</text>
+<text id="gear" x="150" y="238" font-size="24" font-weight="800">N</text><text id="unit" x="150" y="258" font-size="13">dövr/dəq × 1000</text></svg>
+<p id="msg" role="status"></p>
+<div class="live sum"><div><b id="lk">0,0</b>km</div><div><b id="lt">0</b>dəqiqə</div><div><b id="ls">0</b>dəq. dayanma</div></div>
+<button id="go" style="margin-top:12px">Gedişi başlat</button>
+<div class="idle">
+<p>Telefonu tutacağa qoy, gedişi maşın dayanarkən başlat. Ekran açıq qalmalıdır: kilidlənsə, səs və qeyd dayanır.</p>
+<h2>Bu ay</h2><div class="sum"><div><b id="mk">0</b>km</div><div><b id="mc">$0</b>yanacaq, təxmini</div><div><b id="mn">0</b>gediş</div></div>
+<h2>Gedişlər</h2><div id="trips"></div>
+<h2>Ayarlar</h2>
+<label for="vol">Səs səviyyəsi</label><input id="vol" type="range" min="0" max="100">
+<label for="rough">Kobudluq</label><input id="rough" type="range" min="0" max="100">
+<label class="chk"><input id="mix" type="checkbox"><span>Musiqi ilə birgə çal (telefon səssiz rejimdə olmamalıdır)</span></label>
+<label class="chk"><input id="greet" type="checkbox"><span>İngiliscə salamlama</span></label>
+<label class="chk"><input id="wx" type="checkbox"><span>Salamda hava məlumatı (təxmini yer Open-Meteo xidmətinə göndərilir)</span></label>
+<label for="l100">Yanacaq sərfiyyatı, litr / 100 km</label><input id="l100" type="number" inputmode="decimal" step="0.1" min="0">
+<label for="price">Yanacağın qiyməti, $ / litr</label><input id="price" type="number" inputmode="decimal" step="0.01" min="0">
+<p>Gedişlər yalnız bu telefonda saxlanır.</p>
+</div></main>
+<script>{
+const $=i=>document.getElementById(i),root=document.documentElement,cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+const TOP=[45,80,120,165,215,260],CFG={v8:{idle:750,red:6500,max:7},turbo:{idle:950,red:7500,max:8},m4:{idle:850,red:7200,max:8},ship:{idle:0,red:100,max:10}};
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x));return true}catch{return false}};
+const S={mode:'m4',vol:85,rough:75,mix:true,greet:true,wx:true,l100:5.9,price:1.6,...get('es-set',{})};
+let trips=get('es-trips',[]),T=null,ctx,A,on=false,v=0,gear=0,rpm=0,shiftT=0,thr=0,last=0,lastThr=0,boost=0;
+let gps={v:0,acc:0,t:0},fix=null,watch=null,lock=null,blip=0,saved=0;
+// One loop holds many engine cycles; playback rate then follows the revs.
+function loop(ref,amps,off,f1,f2,dec,noise){
+  const sr=ctx.sampleRate,cyc=120/ref,C=24,N=Math.round(sr*cyc*C),b=ctx.createBuffer(1,N,sr),d=b.getChannelData(0),n=amps.length;
+  for(let c=0;c<C;c++)for(let k=0;k<n;k++){
+    const st=Math.floor((c+(k+off[k]+(Math.random()-.5)*.05)/n)*cyc*sr)+N,a=amps[k]*(.88+Math.random()*.24),L=Math.floor(dec*7*sr);
+    for(let i=0;i<L;i++){const t=i/sr;d[(st+i)%N]+=a*(1-Math.exp(-t/.0005))*(Math.exp(-t/dec)*(Math.sin(6.283*f1*t)+.55*Math.sin(6.283*f2*t))+noise*Math.exp(-t/(dec*.4))*(Math.random()*2-1))}
+  }
+  let m=0,p=0;for(const x of d)m+=x/N;for(let i=0;i<N;i++){d[i]-=m;p=Math.max(p,Math.abs(d[i]))}for(let i=0;i<N;i++)d[i]/=p;
+  return b;
+}
+const G=(x=0)=>{const g=ctx.createGain();g.gain.value=x;return g};
+const F=(type,f,q=1,g=0)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.gain.value=g;return b};
+const chain=(...n)=>{n.reduce((a,b)=>(a.connect(b),b));return n[0]};
+function engine(buf,peaks){
+  const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;
+  const pre=G(1),sh=ctx.createWaveShaper(),lp=F('lowpass',800,.7),out=G();
+  sh.curve=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*2.2));sh.oversample='2x';
+  chain(s,pre,sh,...peaks.map(p=>F('peaking',...p)),lp,out,A.bus);s.start();
+  return{s,pre,lp,out};
+}
+function build(){
+  ctx=new(window.AudioContext||window.webkitAudioContext)();A={};
+  A.bus=G(1);A.master=G(0);const cp=ctx.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;
+  chain(A.bus,F('highpass',32),cp,A.master,ctx.destination);
+  const nb=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  A.noise=ctx.createBufferSource();A.noise.buffer=nb;A.noise.loop=true;A.noise.start();
+  A.v8=engine(loop(2000,[1,.62,.95,.8,.5,1,.7,.88],[0,.12,-.08,.05,.15,-.1,0,.08],95,215,.011,.3),[[90,1.1,7],[230,1.4,5],[620,1.2,3]]);
+  A.turbo=engine(loop(3000,[1,.9,.96,.86],[0,.02,-.02,.03],165,430,.0065,.4),[[150,1.2,4],[480,1.6,6],[1300,1.4,4]]);
+  // Rough turbo layer: uneven firing, lower resonances, harder drive; mixed in by the roughness slider
+  A.rough=engine(loop(3000,[1,.42,.86,.58],[0,.15,-.09,.11],105,290,.0105,.75),[[110,1.1,7],[330,1.3,6],[900,1.2,5]]);
+  A.pop=F('bandpass',480,.9);A.popG=G();chain(A.noise,A.pop,A.popG,A.bus);
+  // Inline six, twin turbo: six even firings, two groups of three heard slightly apart
+  A.m4=engine(loop(3000,[1,.66,.94,.72,1,.62],[0,.07,-.03,.08,-.02,.06],135,360,.0075,.65),[[125,1.1,6],[390,1.4,6],[1150,1.3,5],[2300,1.5,4]]);
+  A.air=F('bandpass',900,.8);A.airG=G();chain(A.noise,A.air,A.airG,A.bus);
+  A.wh=ctx.createOscillator();A.whG=G();chain(A.wh,A.whG,A.bus);A.wh.start();
+  A.bo=F('bandpass',2600,1.4);A.boG=G();chain(A.noise,A.bo,A.boG,A.bus);
+  // Spaceship: detuned saws, a sub tone and a slow shimmer
+  A.sLp=F('lowpass',400,5);A.sG=G();A.trem=G(.8);chain(A.sLp,A.trem,A.sG,A.bus);
+  A.sO=[[1,'sawtooth',.22],[1.007,'sawtooth',.22],[1.498,'sawtooth',.12],[.5,'sine',.5],[3.01,'triangle',.1]].map(([r,t,g])=>{const o=ctx.createOscillator();o.type=t;chain(o,G(g),A.sLp);o.start();return{o,r}});
+  A.lfo=ctx.createOscillator();A.lfo.frequency.value=5;chain(A.lfo,G(.18),A.trem.gain);A.lfo.start();
+}
+const set=(p,x,t=.04)=>p.setTargetAtTime(x,ctx.currentTime,t);
+function sound(r,t,cut,sp){
+  const m=S.mode,c=CFG[m],q=cl(r/c.red,0,1.1),live=on?1:0,R=S.rough/100;
+  for(const k of['v8','turbo','m4']){const e=A[k],is=m===k;
+    if(is){set(e.s.playbackRate,Math.max(r,400)/(k==='v8'?2000:3000),.03);set(e.pre.gain,k==='m4'?.6+R*.8+(1+R)*t:.45+.9*t);set(e.lp.frequency,({v8:420,turbo:700,m4:900+R*500})[k]+t*3200+q*1800,.06)}
+    set(e.out.gain,is?live*(.34+.42*t+.14*q)*(cut?.35:1)*(k==='turbo'?1-.8*R:k==='m4'?.72:1):0,is?.04:.08)}
+  const tb=m==='turbo',e=A.rough;set(e.s.playbackRate,Math.max(r,400)/3000,.03);set(e.pre.gain,.8+R*1.2+2.2*t*R);set(e.lp.frequency,650+t*3000+q*1500+R*700,.06);
+  set(e.out.gain,tb?live*R*(.3+.3*t+.08*q)*(cut?.3:1):0,.04);
+  if((tb||m==='m4')&&on&&t<.2&&r>2300&&Math.random()<R*.16){const n=ctx.currentTime,g=A.popG.gain;g.cancelScheduledValues(n);g.setValueAtTime(R*(.7+Math.random()*1.1),n);g.exponentialRampToValueAtTime(.001,n+.03+Math.random()*.05);A.pop.frequency.setValueAtTime(280+Math.random()*700,n)}
+  set(A.airG.gain,live*(m==='ship'?.03+.07*q:.012+.075*t*q));set(A.air.frequency,500+q*1800);
+  boost+=((m==='turbo'?t*q:m==='m4'?t*q*.5:0)-boost)*.04;
+  set(A.wh.frequency,2200+boost*6500);set(A.whG.gain,live*boost*.028);
+  if(m==='turbo'&&on&&lastThr>.5&&t<.25&&boost>.15){const n=ctx.currentTime,g=A.boG.gain,f=A.bo.frequency;
+    g.cancelScheduledValues(n);g.setValueAtTime(.4,n);g.exponentialRampToValueAtTime(.001,n+.42);f.cancelScheduledValues(n);f.setValueAtTime(3600,n);f.exponentialRampToValueAtTime(900,n+.4);lastThr=0}
+  lastThr=t>lastThr?t:lastThr+(t-lastThr)*.08;
+  const f0=52+sp*1.15+t*22;for(const x of A.sO)set(x.o.frequency,f0*x.r,.09);
+  set(A.sLp.frequency,260+q*1500+t*1500,.09);set(A.lfo.frequency,3+q*11);
+  set(A.sG.gain,m==='ship'?live*(.65+.5*t):0,.09);
+}
+function ticks(){
+  const c=CFG[S.mode],ship=S.mode==='ship';let h='';
+  for(let i=0;i<=c.max*2;i++){const a=-130+260*i/(c.max*2),big=i%2===0,val=i/2,hot=!ship&&val*1000>=c.red-500;
+    h+=`<path d="M150 16v${big?16:8}" transform="rotate(${a} 150 150)" stroke="var(${hot?'--hot':'--ink'})" stroke-width="${big?4:2}"/>`;
+    if(big&&(!ship||val%2===0)){const z=(a-90)*Math.PI/180;h+=`<text x="${150+100*Math.cos(z)}" y="${157+100*Math.sin(z)}" font-size="19" font-weight="700">${ship?val*10:val}</text>`}}
+  $('ticks').innerHTML=h;$('unit').textContent=ship?'güc, %':'dövr/dəq × 1000';
+}
+
+const az=(x,d=1)=>x.toFixed(d).replace('.',','),cost=km=>km*S.l100/100*S.price;
+const day=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return`${p(d.getDate())}.${p(d.getMonth()+1)}, ${p(d.getHours())}:${p(d.getMinutes())}`};
+const dist=(a,b)=>{const r=Math.PI/180,x=(b.lo-a.lo)*r*Math.cos((a.la+b.la)/2*r),y=(b.la-a.la)*r;return 6371000*Math.hypot(x,y)};
+function route(p){
+  if(!p||p.length<2)return'';const k=Math.cos(p[0][0]*Math.PI/180),xs=p.map(q=>q[1]*k),ys=p.map(q=>-q[0]);
+  const x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0,s=76/Math.max(w,h,1e-6);
+  const P=xs.map((x,i)=>[(5+(76-w*s)/2+(x-x0)*s).toFixed(1),(5+(76-h*s)/2+(ys[i]-y0)*s).toFixed(1)]),e=P[P.length-1];
+  return`<polyline points="${P.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><circle cx="${e[0]}" cy="${e[1]}" r="5" fill="var(--hot)"/>`;
+}
+function list(){
+  const n=new Date(),m=trips.filter(t=>{const d=new Date(t.a);return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}),km=m.reduce((s,t)=>s+t.m/1000,0);
+  $('mk').textContent=az(km,km<100?1:0);$('mc').textContent='$'+az(cost(km),2);$('mn').textContent=m.length;
+  $('trips').innerHTML=trips.length?trips.slice(0,30).map(t=>{const k=t.m/1000,mv=Math.max(1,t.s-t.w);
+    return`<div class="trip"><svg viewBox="0 0 86 86" role="img" aria-label="Marşrut">${route(t.p)}</svg><b>${az(k)} km, ${Math.round(t.s/60)} dəq</b><span>${day(t.a)}. Orta ${Math.round(k/(mv/3600))} km/saat, dayanma ${Math.round(t.w/60)} dəq, yanacaq təxminən $${az(cost(k),2)}</span><button data-d="${t.a}">Sil</button></div>`}).join(''):'<p>Hələ gediş yoxdur. İlk gediş bitəndə marşrutu, vaxtı və xərci burada görünəcək.</p>';
+}
+const talk=x=>{if(!S.greet||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(x);u.lang='en-US';
+  const vs=speechSynthesis.getVoices().filter(q=>q.lang.startsWith('en'));u.voice=vs.find(q=>/Samantha|Ava|Allison/.test(q.name))||vs[0]||null;
+  if(ctx){A.duck=true;gainNow();u.onend=u.onerror=()=>{A.duck=false;gainNow()};setTimeout(()=>{if(A.duck){A.duck=false;gainNow()}},9000)}speechSynthesis.speak(u)};
+const gainNow=()=>{if(ctx)set(A.master.gain,(S.vol/100)**1.5*.6*(A.duck?.25:1),.08)};
+async function weather(p){
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.la.toFixed(1)}&longitude=${p.lo.toFixed(1)}&current=temperature_2m,precipitation`);
+    const c=(await r.json()).current,t=Math.round(c.temperature_2m);if(!on||!Number.isFinite(t))return;
+    talk(`It's ${t<0?'minus '+-t:t} degrees outside${t<=3?', watch for ice':c.precipitation>0?', and the road may be wet':''}.`)}catch{}
+}
+function onFix(g){
+  const c=g.coords,n={la:c.latitude,lo:c.longitude,t:g.timestamp};
+  if(!on||!T)return;
+  if(c.accuracy>60){$('msg').textContent='GPS siqnalı zəifdir';return}
+  if(!fix){fix=n;T.p.push([+n.la.toFixed(5),+n.lo.toFixed(5)]);$('msg').textContent='';if(S.wx)weather(n);return}
+  const dt=(n.t-fix.t)/1000;if(dt<.2)return;
+  const d=dist(fix,n);let sp=c.speed!=null&&c.speed>=0?c.speed:d/dt;if(sp<.7)sp=0;if(sp>70)return;
+  const kmh=sp*3.6;gps.acc=dt<4?gps.acc*.35+.65*(kmh-gps.v)/dt:0;gps.v=kmh;gps.t=performance.now();
+  if(sp>0||d>40)T.m+=d;if(sp===0)T.w+=Math.min(dt,30);
+  const q=T.p[T.p.length-1];if(dist({la:q[0],lo:q[1]},n)>30){T.p.push([+n.la.toFixed(5),+n.lo.toFixed(5)]);if(T.p.length>400)T.p=T.p.filter((_,i,a)=>i%2===0||i===a.length-1)}
+  fix=n;$('msg').textContent='';
+}
+const gpsErr=e=>{$('msg').textContent=e.code===1?'Yerə icazə verilməyib. Ayarlarda Safari üçün Yer icazəsini aç.':'GPS siqnalı axtarılır'};
+const wake=async()=>{try{if(on)lock=await navigator.wakeLock.request('screen')}catch{if(on)$('msg').textContent='Ekranın avtomatik kilidini özün söndür'}};
+function start(){
+  try{if(navigator.audioSession)navigator.audioSession.type=S.mix?'ambient':'playback'}catch{}
+  if(!ctx)build();ctx.resume();on=true;gainNow();blip=.45;v=0;gear=0;gps={v:0,acc:0,t:0};fix=null;
+  T={a:Date.now(),s:0,m:0,w:0,p:[]};root.classList.add('run');$('go').textContent='Gedişi bitir';
+  $('msg').textContent='GPS siqnalı axtarılır';scrollTo(0,0);
+  const h=new Date().getHours();talk(h<5?'Good evening!':h<12?'Good morning!':h<18?'Good afternoon!':'Good evening!');
+  if(navigator.geolocation)watch=navigator.geolocation.watchPosition(onFix,gpsErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});else $('msg').textContent='Bu brauzerdə GPS yoxdur';
+  wake();
+}
+function keep(t){if(t&&t.m>=100){trips=[t,...trips.filter(x=>x.a!==t.a)].slice(0,300);while(!put('es-trips',trips)&&trips.length>1)trips.pop()}try{localStorage.removeItem('es-now')}catch{}}
+function stop(){
+  T.s=(Date.now()-T.a)/1000;const done=T;on=false;T=null;if(watch!=null)navigator.geolocation.clearWatch(watch);lock?.release?.().catch(()=>{});lock=null;
+  root.classList.remove('run');$('go').textContent='Gedişi başlat';keep(done);list();
+  $('msg').textContent=done.m>=100?'Gediş saxlandı':'100 metrdən qısa gediş saxlanmadı';
+  const t0=new Date().toDateString(),km=trips.filter(t=>new Date(t.a).toDateString()===t0).reduce((s,t)=>s+t.m/1000,0),k=km<10?Math.round(km*10)/10:Math.round(km);
+  talk(km>=.1?`Goodbye! You drove ${k} ${k===1?'kilometre':'kilometres'} today.`:'Goodbye!');
+}
+function step(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(on){
+    const age=(now-gps.t)/1000,fresh=gps.t&&age<4;
+    const want=cl(gps.v+(fresh?gps.acc*Math.min(age+.5,1.4):0),0,250);
+    v+=(gps.v===0&&gps.acc<=0?0-v:want-v)*(1-Math.exp(-dt*2.6));if(v<.4)v=0;
+    const g=blip>0?.7:!fresh||v<1?0:gps.acc<-1.5?0:cl(.13+v*.0016+gps.acc/10,0,1);blip-=dt;
+    thr+=(g-thr)*(1-Math.exp(-dt*5));
+  }else{v=0;thr=0}
+  const c=CFG[S.mode];let target;
+  if(S.mode==='ship')target=on?cl(8+v*.42+thr*22,0,100):0;
+  else{const rr=v/TOP[gear]*c.red;
+    if(shiftT<=0){if(rr>c.red*(.4+.5*thr)&&gear<5){gear++;shiftT=.22}else if(rr<c.red*.2&&gear>0){gear--;shiftT=.12}}
+    target=on?Math.max(c.idle,v/TOP[gear]*c.red,gear===0?c.idle+thr*2600:0):0}
+  shiftT-=dt;rpm+=(target-rpm)*(1-Math.exp(-dt*(shiftT>0?16:8)));
+  if(ctx)sound(rpm,thr,shiftT>0,v);
+  $('needle').setAttribute('transform',`rotate(${-130+260*cl(rpm/(S.mode==='ship'?100:c.max*1000),0,1)} 150 150)`);
+  $('spd').textContent=Math.round(v);$('gear').textContent=!on?'P':S.mode==='ship'?'∞':v<1?'N':gear+1;
+  if(T){T.s=(Date.now()-T.a)/1000;$('lk').textContent=az(T.m/1000);$('lt').textContent=Math.floor(T.s/60);$('ls').textContent=Math.floor(T.w/60);if(now-saved>10000){saved=now;put('es-now',T)}}
+  requestAnimationFrame(step);
+}
+const save=()=>put('es-set',S);
+function mode(m){S.mode=m in CFG?m:'m4';root.dataset.m=S.mode;for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.v===S.mode);ticks();save()}
+$('modes').onclick=e=>{if(e.target.dataset.v)mode(e.target.dataset.v)};
+$('go').onclick=()=>on?stop():start();
+$('trips').onclick=e=>{const b=e.target,d=b.dataset.d;if(!d)return;if(b.dataset.ok){trips=trips.filter(t=>t.a!==+d);put('es-trips',trips);list()}else{b.dataset.ok=1;b.textContent='Silinsin? Yenə bas'}};
+for(const k of['vol','rough','l100','price']){$(k).value=S[k];$(k).oninput=e=>{const x=parseFloat(e.target.value);if(Number.isFinite(x)&&x>=0){S[k]=x;save();gainNow();if(k==='l100'||k==='price')list()}}}
+for(const k of['mix','greet','wx']){$(k).checked=S[k];$(k).onchange=e=>{S[k]=e.target.checked;save()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on){ctx.resume();wake()}else if(T)put('es-now',T)});
+const cut=get('es-now',null);if(cut)keep(cut);
+mode(S.mode);list();requestAnimationFrame(step);
+}</script></body></html>

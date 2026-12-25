@@ -1,14 +1,11 @@
 <!DOCTYPE html>
-<html lang="az"><head><meta charset="utf-8"><title>Escape Səs</title>
+<html lang="en"><head><meta charset="utf-8"><title>Escape Sound</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Escape Səs"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Escape Sound"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <style>
-:root{color-scheme:light;--bg:#a3121c;--ink:#fff;--face:#7d0a13;--hot:#ffd9a8}
-:root[data-m=turbo]{--bg:#ffd21f;--ink:#17150f;--face:#f2b900;--hot:#c4160a}
-:root[data-m=m4]{--bg:#1b4a9c;--ink:#fff;--face:#12346f;--hot:#ffc2ae}
-:root[data-m=ship]{--bg:#0b5563;--ink:#effcff;--face:#073f4a;--hot:#ffb3a1}
+:root{color-scheme:light;--bg:#1b4a9c;--ink:#fff;--face:#12346f;--hot:#ffc2ae}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif;overflow-x:clip;transition:background .3s}
 main{max-width:1040px;margin:auto;padding:18px max(16px,4vw) 36px}
@@ -22,12 +19,22 @@ h1{font-size:clamp(28px,6vw,46px);font-stretch:118%;font-weight:800;line-height:
 
 main{padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:620px}
 h2{font-size:20px;margin:28px 0 10px}p{margin:8px 0}
-.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+#modes button{padding:4px 3px;font-size:14px;line-height:1.15}
+#top{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px}#top h1{font-size:21px;margin:0}
+#tabs{display:grid;grid-template-columns:1fr 1fr;flex:none;width:170px}#tabs button{min-height:44px;border-radius:0}#tabs button:first-child{border-radius:10px 0 0 10px}#tabs button:last-child{border-radius:0 10px 10px 0;border-left:0}
+.test .drv,.drive .tst{display:none!important}
+.test #dial{width:min(100%,300px,36vh);margin:8px auto 4px}.test #msg{display:none}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.trio button{padding:4px;font-size:15px}
+#peds{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:end;margin:12px auto 0;max-width:360px;perspective:600px}
+#peds button{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;padding:0;border:3px solid var(--ink);border-radius:18px;background:var(--face);transform-origin:50% 100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;font-size:18px}
+#brake{height:128px}#gas{height:182px}
+#peds i{pointer-events:none;width:76%;flex:1;margin:14px 0 8px;background:repeating-linear-gradient(var(--ink) 0 7px,transparent 7px 20px);opacity:.85;border-radius:4px}
+#peds span{pointer-events:none;margin-bottom:8px}
 #dial{display:block;width:min(100%,430px,56vh);margin:12px auto}
 #dial text{fill:var(--ink);text-anchor:middle;font-family:system-ui,sans-serif}
 #go{width:100%;min-height:68px;font-size:21px;background:var(--ink);color:var(--bg)}
 #msg{min-height:24px;text-align:center;font-weight:600}
-.run .idle{display:none}
+.run .idle{display:none!important}
 .live.sum{display:none;text-align:center}.run .live.sum{display:grid}
 .live b,.sum b{display:block;font-size:28px;line-height:1.1}
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -39,37 +46,51 @@ input[type=number]{width:100%;min-height:46px;font-size:17px;border:2px solid va
 .trip svg{width:86px;height:86px;grid-row:span 3}.trip b{font-size:20px}
 .trip button{justify-self:start;min-height:44px;border-width:1px;font-size:14px}
 </style></head><body><main id="app">
-<h1 class="idle">Escape Səs</h1>
-<div class="idle"><div class="row four" id="modes" role="group" aria-label="Səs">
-<button data-v="v8" aria-pressed="true">V8</button><button data-v="turbo" aria-pressed="false">Turbo idman</button><button data-v="m4" aria-pressed="false">M4 tipli</button><button data-v="ship" aria-pressed="false">Kosmik gəmi</button></div>
-</div>
-<svg id="dial" viewBox="0 0 300 290" role="img" aria-label="Dövr göstəricisi">
+<div id="top" class="idle"><h1>Escape Sound</h1><div id="tabs" role="group" aria-label="Mode"><button data-v="drive" aria-pressed="true">Drive</button><button data-v="test" aria-pressed="false">Test</button></div></div>
+<div class="row idle" id="modes" role="group" aria-label="Engine sound"></div>
+<svg id="dial" viewBox="0 0 300 290" role="img" aria-label="Rev counter">
 <circle cx="150" cy="150" r="140" fill="var(--face)"/><g id="ticks"></g>
 <g id="needle" transform="rotate(-130 150 150)"><path d="M146.5 150 149 32h2l2.500 118z" fill="var(--hot)"/></g>
 <circle cx="150" cy="150" r="52" fill="var(--bg)"/>
-<text id="spd" x="150" y="160" font-size="44" font-weight="800">0</text><text x="150" y="180" font-size="14">km/saat</text>
-<text id="gear" x="150" y="238" font-size="24" font-weight="800">N</text><text id="unit" x="150" y="258" font-size="13">dövr/dəq × 1000</text></svg>
+<text id="spd" x="150" y="160" font-size="44" font-weight="800">0</text><text x="150" y="180" font-size="14">km/h</text>
+<text id="gear" x="150" y="238" font-size="24" font-weight="800">N</text><text id="unit" x="150" y="258" font-size="13">rpm × 1000</text></svg>
 <p id="msg" role="status"></p>
-<p id="sens" style="text-align:center;margin:0;font-size:14px;min-height:20px"></p>
-<div class="live sum"><div><b id="lk">0,0</b>km</div><div><b id="lt">0</b>dəqiqə</div><div><b id="ls">0</b>dəq. dayanma</div></div>
-<button id="go" style="margin-top:12px">Gedişi başlat</button>
+<p id="sens" class="drv" style="text-align:center;margin:0;font-size:14px;min-height:20px"></p>
+<div class="live sum"><div><b id="lk">0.0</b>km</div><div><b id="lt">0</b>minutes</div><div><b id="ls">0</b>min stopped</div></div>
+<button id="go" class="drv" style="margin-top:12px">Start drive</button>
+<div class="tst"><div class="trio"><button id="ign" aria-pressed="false">Start engine</button><button id="auto" aria-pressed="false">Auto run</button><button id="neu" aria-pressed="false">Neutral</button></div>
+<div id="peds"><button id="brake"><i></i><span>Brake</span></button><button id="gas"><i></i><span>Gas</span></button></div>
+<p style="font-size:14px">Hold a pedal and slide down to press harder. Neutral lets you rev on the spot. Only use Test while parked: the pedals here do not control the car.</p></div>
 <div class="idle">
-<p>Telefonu tutacağa möhkəm bərkit, gedişi maşın dayanarkən başlat. Hərəkət icazəsi istəsə, icazə ver: səsin gecikməsini azaldır. Ekran açıq qalmalıdır: kilidlənsə, səs və qeyd dayanır.</p>
-<h2>Bu ay</h2><div class="sum"><div><b id="mk">0</b>km</div><div><b id="mc">$0</b>yanacaq, təxmini</div><div><b id="mn">0</b>gediş</div></div>
-<h2>Gedişlər</h2><div id="trips"></div>
-<h2>Ayarlar</h2>
-<label for="vol">Səs səviyyəsi</label><input id="vol" type="range" min="0" max="100">
-<label for="rough">Kobudluq</label><input id="rough" type="range" min="0" max="100">
-<label class="chk"><input id="mix" type="checkbox"><span>Musiqi ilə birgə çal (telefon səssiz rejimdə olmamalıdır)</span></label>
-<label for="l100">Yanacaq sərfiyyatı, litr / 100 km</label><input id="l100" type="number" inputmode="decimal" step="0.1" min="0">
-<label for="price">Yanacağın qiyməti, $ / litr</label><input id="price" type="number" inputmode="decimal" step="0.01" min="0">
-<p>Gedişlər yalnız bu telefonda saxlanır.</p>
+<div class="drv"><p>Fix the phone firmly in its mount and start the drive while parked. Allow motion access if asked: it makes the sound react faster. Keep the screen on, because sound and trip recording stop when it locks.</p>
+<h2>This month</h2><div class="sum"><div><b id="mk">0</b>km</div><div><b id="mc">$0</b>fuel, estimated</div><div><b id="mn">0</b>trips</div></div>
+<h2>Trips</h2><div id="trips"></div></div>
+<h2>Sound</h2>
+<label for="vol">Volume</label><input id="vol" type="range" min="0" max="100">
+<label for="rough">Roughness and exhaust pops</label><input id="rough" type="range" min="0" max="100">
+<label class="chk"><input id="mix" type="checkbox"><span>Play together with music (the phone must not be on silent)</span></label>
+<div class="drv"><h2>Fuel</h2>
+<label for="l100">Consumption, litres per 100 km</label><input id="l100" type="number" inputmode="decimal" step="0.1" min="0">
+<label for="price">Fuel price, $ per litre</label><input id="price" type="number" inputmode="decimal" step="0.01" min="0">
+<p>Trips are stored only on this phone.</p></div>
+<p style="font-size:14px">Engine sounds are synthesized to resemble each engine type. They are not recordings, and this app is not connected with the car makers.</p>
 </div></main>
 <script>{
 const $=i=>document.getElementById(i),root=document.documentElement,cl=(x,a,b)=>Math.min(b,Math.max(a,x));
-const TOP=[45,80,120,165,215,260],CFG={v8:{idle:750,red:6500,max:7},turbo:{idle:950,red:7500,max:8},m4:{idle:850,red:7200,max:8},ship:{idle:0,red:100,max:10}};
+const TOP=[45,80,120,165,215,260];
+const CFG={
+v8:{n:'Classic V8',c:['#a3121c','#fff','#7d0a13','#ffd9a8'],idle:750,red:6500,max:7,pw:1.2,g:1.15,lp:[420,0,3200],pre:[.45,0,.9,0],bo:0,pop:.5,L:[[2000,[1,.62,.95,.8,.5,1,.7,.88],[0,.12,-.08,.05,.15,-.1,0,.08],95,215,.011,.3,[[90,1.1,7],[230,1.4,5],[620,1.2,3]]]]},
+g63:{n:'AMG G 63',c:['#2a2d25','#fff','#171914','#ffb08f'],idle:650,red:7000,max:8,pw:1.4,g:.95,lp:[380,200,2600],pre:[.7,.6,1.1,.8],bo:.25,pop:1.3,L:[[2000,[1,.5,.9,.72,.42,1,.62,.85],[0,.2,-.12,.08,.22,-.15,.04,.12],72,165,.015,.45,[[62,1,8],[150,1.2,7],[420,1.2,4]]]]},
+m4:{n:'BMW M4',c:['#1b4a9c','#fff','#12346f','#ffc2ae'],idle:850,red:7200,max:8,pw:1.5,g:.68,lp:[900,500,3200],pre:[.6,.8,1,1],bo:.5,pop:1,L:[[3000,[1,.66,.94,.72,1,.62],[0,.07,-.03,.08,-.02,.06],135,360,.0075,.65,[[125,1.1,6],[390,1.4,6],[1150,1.3,5],[2300,1.5,4]]]]},
+gtr:{n:'Nissan GT-R',c:['#454b54','#fff','#2c3037','#ff9d80'],idle:800,red:7000,max:8,pw:1.8,g:.84,lp:[650,350,3000],pre:[.55,.6,1,.7],bo:1.3,pop:.9,L:[[3000,[1,.78,.95,.72,.98,.68],[0,.05,-.04,.06,.02,-.05],105,260,.01,.5,[[95,1.1,7],[280,1.3,6],[800,1.3,5],[1900,1.4,3]]]]},
+gt3:{n:'Porsche 911 GT3',c:['#eceef0','#15171a','#d3d7db','#c4001a'],idle:900,red:9000,max:10,pw:1.6,g:.82,lp:[800,400,4200],pre:[.5,.6,1,.6],bo:0,pop:.6,L:[[4000,[1,.7,.9,.76,.98,.66],[0,.06,-.05,.07,.03,-.06],170,480,.0062,.55,[[160,1.1,6],[450,1.3,5],[1400,1.3,7],[2800,1.5,5]]]]},
+v10:{n:'Lamborghini Huracán',c:['#86c232','#14180d','#6ba41f','#8e0010'],idle:900,red:8500,max:9,pw:1.8,g:.9,lp:[850,400,4600],pre:[.55,.6,1,.7],bo:0,pop:1,L:[[4000,[1,.68,.92,.78,1,.62,.95,.74,.9,.7],[0,.1,-.06,.08,-.04,.1,-.08,.06,0,.09],150,430,.0056,.55,[[140,1,6],[430,1.3,6],[1350,1.3,6],[3000,1.5,4]]]]},
+v12:{n:'Lamborghini Aventador',c:['#f07a1a','#1d1005','#d96508','#7a0010'],idle:850,red:8500,max:9,pw:1.9,g:.9,lp:[750,400,4800],pre:[.5,.6,1,.6],bo:0,pop:1.1,L:[[4000,[1,.8,.94,.86,.98,.76,1,.82,.92,.84,.96,.78],[0,.05,-.04,.04,.02,-.05,.03,.05,-.03,.04,0,-.04],125,380,.0062,.45,[[115,1,7],[360,1.3,6],[1150,1.3,6],[2600,1.5,5]]]]},
+turbo:{n:'Turbo Four',c:['#ffd21f','#17150f','#f2b900','#c4160a'],idle:950,red:7500,max:8,pw:1.1,g:.85,lp:[650,700,3100],pre:[.6,.9,.5,1.8],bo:1,pop:1,L:[[3000,[1,.9,.96,.86],[0,.02,-.02,.03],165,430,.0065,.4,[[150,1.2,4],[480,1.6,6],[1300,1.4,4]]],[3000,[1,.42,.86,.58],[0,.15,-.09,.11],105,290,.0105,.75,[[110,1.1,7],[330,1.3,6],[900,1.2,5]]]]},
+ship:{n:'Spaceship',c:['#0b5563','#effcff','#073f4a','#ffb3a1'],idle:0,red:100,max:10,pw:1.6,g:1,bo:0,pop:0,L:[]}};
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x));return true}catch{return false}};
 const S={mode:'m4',vol:85,rough:75,mix:true,l100:5.9,price:1.6,...get('es-set',{})};
+let tOn=false,gasP=0,brakeP=0,autoT=-1,neu=false,tab='drive';
 let trips=get('es-trips',[]),T=null,ctx,A,on=false,v=0,gear=0,rpm=0,shiftT=0,thr=0,last=0,lastThr=0,boost=0;
 let mo={C:[0,0,0],E:0,a:0,t:0,buf:[],f:null,g:null,bias:0},vh=[];
 let gps={v:0,acc:0,t:0},fix=null,watch=null,lock=null,blip=0,saved=0;
@@ -86,12 +107,13 @@ function loop(ref,amps,off,f1,f2,dec,noise){
 const G=(x=0)=>{const g=ctx.createGain();g.gain.value=x;return g};
 const F=(type,f,q=1,g=0)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.gain.value=g;return b};
 const chain=(...n)=>{n.reduce((a,b)=>(a.connect(b),b));return n[0]};
-function engine(buf,peaks){
+function engine([ref,amps,off,f1,f2,dec,nz,peaks]){
+  const buf=loop(ref,amps,off,f1,f2,dec,nz);
   const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;
   const pre=G(1),sh=ctx.createWaveShaper(),lp=F('lowpass',800,.7),out=G();
   sh.curve=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*2.2));sh.oversample='2x';
   chain(s,pre,sh,...peaks.map(p=>F('peaking',...p)),lp,out,A.bus);s.start();
-  return{s,pre,lp,out};
+  return{s,pre,lp,out,ref};
 }
 function build(){
   ctx=new(window.AudioContext||window.webkitAudioContext)();A={};
@@ -99,34 +121,34 @@ function build(){
   chain(A.bus,F('highpass',32),cp,A.master,ctx.destination);
   const nb=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
   A.noise=ctx.createBufferSource();A.noise.buffer=nb;A.noise.loop=true;A.noise.start();
-  A.v8=engine(loop(2000,[1,.62,.95,.8,.5,1,.7,.88],[0,.12,-.08,.05,.15,-.1,0,.08],95,215,.011,.3),[[90,1.1,7],[230,1.4,5],[620,1.2,3]]);
-  A.turbo=engine(loop(3000,[1,.9,.96,.86],[0,.02,-.02,.03],165,430,.0065,.4),[[150,1.2,4],[480,1.6,6],[1300,1.4,4]]);
-  // Rough turbo layer: uneven firing, lower resonances, harder drive; mixed in by the roughness slider
-  A.rough=engine(loop(3000,[1,.42,.86,.58],[0,.15,-.09,.11],105,290,.0105,.75),[[110,1.1,7],[330,1.3,6],[900,1.2,5]]);
   A.pop=F('bandpass',480,.9);A.popG=G();chain(A.noise,A.pop,A.popG,A.bus);
-  // Inline six, twin turbo: six even firings, two groups of three heard slightly apart
-  A.m4=engine(loop(3000,[1,.66,.94,.72,1,.62],[0,.07,-.03,.08,-.02,.06],135,360,.0075,.65),[[125,1.1,6],[390,1.4,6],[1150,1.3,5],[2300,1.5,4]]);
   A.air=F('bandpass',900,.8);A.airG=G();chain(A.noise,A.air,A.airG,A.bus);
   A.wh=ctx.createOscillator();A.whG=G();chain(A.wh,A.whG,A.bus);A.wh.start();
   A.bo=F('bandpass',2600,1.4);A.boG=G();chain(A.noise,A.bo,A.boG,A.bus);
   // Spaceship: detuned saws, a sub tone and a slow shimmer
   A.sLp=F('lowpass',400,5);A.sG=G();A.trem=G(.8);chain(A.sLp,A.trem,A.sG,A.bus);
   A.sO=[[1,'sawtooth',.22],[1.007,'sawtooth',.22],[1.498,'sawtooth',.12],[.5,'sine',.5],[3.01,'triangle',.1]].map(([r,t,g])=>{const o=ctx.createOscillator();o.type=t;chain(o,G(g),A.sLp);o.start();return{o,r}});
-  A.lfo=ctx.createOscillator();A.lfo.frequency.value=5;chain(A.lfo,G(.18),A.trem.gain);A.lfo.start();
+  A.lfo=ctx.createOscillator();A.lfo.frequency.value=5;chain(A.lfo,G(.18),A.trem.gain);A.lfo.start();A.L=[];load();
+}
+// Only the chosen engine is generated and running
+function load(){
+  for(const e of A.L){set(e.out.gain,0,.05);setTimeout(()=>{e.s.stop();e.out.disconnect()},400)}
+  A.L=CFG[S.mode].L.map(engine);
 }
 const set=(p,x,t=.04)=>p.setTargetAtTime(x,ctx.currentTime,t);
 function sound(r,t,cut,sp){
-  const m=S.mode,c=CFG[m],q=cl(r/c.red,0,1.1),live=on?1:0,R=S.rough/100;
-  for(const k of['v8','turbo','m4']){const e=A[k],is=m===k;
-    if(is){set(e.s.playbackRate,Math.max(r,400)/(k==='v8'?2000:3000),.03);set(e.pre.gain,k==='m4'?.6+R*.8+(1+R)*t:.45+.9*t);set(e.lp.frequency,({v8:420,turbo:700,m4:900+R*500})[k]+t*3200+q*1800,.06)}
-    set(e.out.gain,is?live*(.34+.42*t+.14*q)*(cut?.35:1)*(k==='turbo'?1-.8*R:k==='m4'?.72:1):0,is?.04:.08)}
-  const tb=m==='turbo',e=A.rough;set(e.s.playbackRate,Math.max(r,400)/3000,.03);set(e.pre.gain,.8+R*1.2+2.2*t*R);set(e.lp.frequency,650+t*3000+q*1500+R*700,.06);
-  set(e.out.gain,tb?live*R*(.3+.3*t+.08*q)*(cut?.3:1):0,.04);
-  if((tb||m==='m4')&&on&&t<.2&&r>2300&&Math.random()<R*.16){const n=ctx.currentTime,g=A.popG.gain;g.cancelScheduledValues(n);g.setValueAtTime(R*(.7+Math.random()*1.1),n);g.exponentialRampToValueAtTime(.001,n+.03+Math.random()*.05);A.pop.frequency.setValueAtTime(280+Math.random()*700,n)}
+  const m=S.mode,c=CFG[m],q=cl(r/c.red,0,1.1),run=on||tOn,live=run?1:0,R=S.rough/100,n=ctx.currentTime;
+  A.L.forEach((e,i)=>{
+    set(e.s.playbackRate,Math.max(r,400)/e.ref,.03);
+    set(e.pre.gain,c.pre[0]+c.pre[1]*R+(c.pre[2]+c.pre[3]*R)*t);
+    set(e.lp.frequency,c.lp[0]+c.lp[1]*R+c.lp[2]*t+q*1800,.06);
+    const share=A.L.length>1?(i?R:1-.8*R):1;
+    set(e.out.gain,live*c.g*share*(.34+.42*t+.14*q)*(cut?.35:1),.04)});
+  if(c.pop&&run&&t<.2&&q>.33&&Math.random()<R*.15*c.pop){const g=A.popG.gain;g.cancelScheduledValues(n);g.setValueAtTime(Math.min(1.5,R*(.7+Math.random())*Math.min(c.pop,1.2)),n);g.exponentialRampToValueAtTime(.001,n+.03+Math.random()*.05);A.pop.frequency.setValueAtTime(m==='g63'?180+Math.random()*420:280+Math.random()*700,n)}
   set(A.airG.gain,live*(m==='ship'?.03+.07*q:.012+.075*t*q));set(A.air.frequency,500+q*1800);
-  boost+=((m==='turbo'?t*q:m==='m4'?t*q*.5:0)-boost)*.04;
-  set(A.wh.frequency,2200+boost*6500);set(A.whG.gain,live*boost*.028);
-  if(m==='turbo'&&on&&lastThr>.5&&t<.25&&boost>.15){const n=ctx.currentTime,g=A.boG.gain,f=A.bo.frequency;
+  boost+=(t*q*c.bo-boost)*.04;
+  set(A.wh.frequency,2200+Math.min(boost,1)*6500);set(A.whG.gain,live*boost*.028);
+  if(c.bo>=1&&run&&lastThr>.5&&t<.25&&boost>.15){const g=A.boG.gain,f=A.bo.frequency;
     g.cancelScheduledValues(n);g.setValueAtTime(.4,n);g.exponentialRampToValueAtTime(.001,n+.42);f.cancelScheduledValues(n);f.setValueAtTime(3600,n);f.exponentialRampToValueAtTime(900,n+.4);lastThr=0}
   lastThr=t>lastThr?t:lastThr+(t-lastThr)*.08;
   const f0=52+sp*1.15+t*22;for(const x of A.sO)set(x.o.frequency,f0*x.r,.09);
@@ -138,11 +160,11 @@ function ticks(){
   for(let i=0;i<=c.max*2;i++){const a=-130+260*i/(c.max*2),big=i%2===0,val=i/2,hot=!ship&&val*1000>=c.red-500;
     h+=`<path d="M150 16v${big?16:8}" transform="rotate(${a} 150 150)" stroke="var(${hot?'--hot':'--ink'})" stroke-width="${big?4:2}"/>`;
     if(big&&(!ship||val%2===0)){const z=(a-90)*Math.PI/180;h+=`<text x="${150+100*Math.cos(z)}" y="${157+100*Math.sin(z)}" font-size="19" font-weight="700">${ship?val*10:val}</text>`}}
-  $('ticks').innerHTML=h;$('unit').textContent=ship?'güc, %':'dövr/dəq × 1000';
+  $('ticks').innerHTML=h;$('unit').textContent=ship?'power, %':'rpm × 1000';
 }
 
-const az=(x,d=1)=>x.toFixed(d).replace('.',','),cost=km=>km*S.l100/100*S.price;
-const day=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return`${p(d.getDate())}.${p(d.getMonth()+1)}, ${p(d.getHours())}:${p(d.getMinutes())}`};
+const az=(x,d=1)=>x.toFixed(d),cost=km=>km*S.l100/100*S.price;
+const day=t=>new Date(t).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const dist=(a,b)=>{const r=Math.PI/180,x=(b.lo-a.lo)*r*Math.cos((a.la+b.la)/2*r),y=(b.la-a.la)*r;return 6371000*Math.hypot(x,y)};
 function route(p){
   if(!p||p.length<2)return'';const k=Math.cos(p[0][0]*Math.PI/180),xs=p.map(q=>q[1]*k),ys=p.map(q=>-q[0]);
@@ -154,7 +176,7 @@ function list(){
   const n=new Date(),m=trips.filter(t=>{const d=new Date(t.a);return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}),km=m.reduce((s,t)=>s+t.m/1000,0);
   $('mk').textContent=az(km,km<100?1:0);$('mc').textContent='$'+az(cost(km),2);$('mn').textContent=m.length;
   $('trips').innerHTML=trips.length?trips.slice(0,30).map(t=>{const k=t.m/1000,mv=Math.max(1,t.s-t.w);
-    return`<div class="trip"><svg viewBox="0 0 86 86" role="img" aria-label="Marşrut">${route(t.p)}</svg><b>${az(k)} km, ${Math.round(t.s/60)} dəq</b><span>${day(t.a)}. Orta ${Math.round(k/(mv/3600))} km/saat, dayanma ${Math.round(t.w/60)} dəq, yanacaq təxminən $${az(cost(k),2)}</span><button data-d="${t.a}">Sil</button></div>`}).join(''):'<p>Hələ gediş yoxdur. İlk gediş bitəndə marşrutu, vaxtı və xərci burada görünəcək.</p>';
+    return`<div class="trip"><svg viewBox="0 0 86 86" role="img" aria-label="Route">${route(t.p)}</svg><b>${az(k)} km, ${Math.round(t.s/60)} min</b><span>${day(t.a)}. Average ${Math.round(k/(mv/3600))} km/h moving, stopped ${Math.round(t.w/60)} min, fuel about $${az(cost(k),2)}</span><button data-d="${t.a}">Delete</button></div>`}).join(''):'<p>No trips yet. When you end your first drive, its route, time and fuel cost will show here.</p>';
 }
 const gainNow=()=>{if(ctx)set(A.master.gain,(S.vol/100)**1.5*.6*1,.08)};
 // The phone's accelerometer reacts at once; GPS then corrects the speed. The mount's angle is unknown,
@@ -178,7 +200,7 @@ const fast=()=>!!mo.f&&performance.now()-mo.t<300;
 function onFix(g){
   const c=g.coords,n={la:c.latitude,lo:c.longitude,t:g.timestamp};
   if(!on||!T)return;
-  if(c.accuracy>60){$('msg').textContent='GPS siqnalı zəifdir';return}
+  if(c.accuracy>60){$('msg').textContent='Weak GPS signal';return}
   if(!fix){fix=n;T.p.push([+n.la.toFixed(5),+n.lo.toFixed(5)]);$('msg').textContent='';return}
   const dt=(n.t-fix.t)/1000;if(dt<.2)return;
   const d=dist(fix,n);let sp=c.speed!=null&&c.speed>=0?c.speed:d/dt;if(sp<.7)sp=0;if(sp>70)return;
@@ -190,23 +212,45 @@ function onFix(g){
   const q=T.p[T.p.length-1];if(dist({la:q[0],lo:q[1]},n)>30){T.p.push([+n.la.toFixed(5),+n.lo.toFixed(5)]);if(T.p.length>400)T.p=T.p.filter((_,i,a)=>i%2===0||i===a.length-1)}
   fix=n;$('msg').textContent='';
 }
-const gpsErr=e=>{$('msg').textContent=e.code===1?'Yerə icazə verilməyib. Ayarlarda Safari üçün Yer icazəsini aç.':'GPS siqnalı axtarılır'};
-const wake=async()=>{try{if(on)lock=await navigator.wakeLock.request('screen')}catch{if(on)$('msg').textContent='Ekranın avtomatik kilidini özün söndür'}};
-function start(){
+const gpsErr=e=>{$('msg').textContent=e.code===1?'Location access is off. Allow it for Safari in Settings.':'Looking for GPS'};
+const wake=async()=>{try{if(on)lock=await navigator.wakeLock.request('screen')}catch{if(on)$('msg').textContent='Turn off Auto-Lock so the screen stays on'}};
+function audio(){
   try{if(navigator.audioSession)navigator.audioSession.type=S.mix?'ambient':'playback'}catch{}
-  if(!ctx)build();ctx.resume();on=true;gainNow();blip=.45;v=0;gear=0;gps={v:0,acc:0,t:0};fix=null;
+  if(!ctx)build();ctx.resume();
+}
+function start(){
+  power(false);audio();on=true;gainNow();blip=.45;v=0;gear=0;gps={v:0,acc:0,t:0};fix=null;
   mo={...mo,C:[0,0,0],E:0,a:0,t:0,buf:[],f:null,bias:0};vh=[];
   try{const M=window.DeviceMotionEvent;if(M?.requestPermission)M.requestPermission().then(x=>{if(x==='granted')addEventListener('devicemotion',onMotion)}).catch(()=>{});else addEventListener('devicemotion',onMotion)}catch{}
-  T={a:Date.now(),s:0,m:0,w:0,p:[]};root.classList.add('run');$('go').textContent='Gedişi bitir';
-  $('msg').textContent='GPS siqnalı axtarılır';scrollTo(0,0);
-  if(navigator.geolocation)watch=navigator.geolocation.watchPosition(onFix,gpsErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});else $('msg').textContent='Bu brauzerdə GPS yoxdur';
+  T={a:Date.now(),s:0,m:0,w:0,p:[]};root.classList.add('run');$('go').textContent='End drive';
+  $('msg').textContent='Looking for GPS';scrollTo(0,0);
+  if(navigator.geolocation)watch=navigator.geolocation.watchPosition(onFix,gpsErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});else $('msg').textContent='This browser has no GPS';
   wake();
 }
 function keep(t){if(t&&t.m>=100){trips=[t,...trips.filter(x=>x.a!==t.a)].slice(0,300);while(!put('es-trips',trips)&&trips.length>1)trips.pop()}try{localStorage.removeItem('es-now')}catch{}}
 function stop(){
   T.s=(Date.now()-T.a)/1000;const done=T;on=false;T=null;removeEventListener('devicemotion',onMotion);if(watch!=null)navigator.geolocation.clearWatch(watch);lock?.release?.().catch(()=>{});lock=null;
-  root.classList.remove('run');$('go').textContent='Gedişi başlat';keep(done);list();
-  $('msg').textContent=done.m>=100?'Gediş saxlandı':'100 metrdən qısa gediş saxlanmadı';
+  root.classList.remove('run');$('go').textContent='Start drive';keep(done);list();
+  $('msg').textContent=done.m>=100?'Trip saved':'Trips under 100 metres are not saved';
+}
+// Test mode: simulated car driven by the two pedals or by a fixed 30 second run
+const autoRun=t=>t<1?[0,0,1]:t<1.6?[1,0,1]:t<2.6?[0,0,1]:t<3.4?[1,0,1]:t<5?[0,0,1]:t<11?[.5,0,0]:t<13?[0,0,0]:t<21?[1,0,0]:t<23.5?[0,0,0]:t<30?[0,.6,0]:null;
+function power(x){
+  if(x)audio();if(!x&&tOn){v=0;gear=0}tOn=x;if(ctx)gainNow();
+  $('ign').textContent=x?'Stop engine':'Start engine';$('ign').setAttribute('aria-pressed',x);if(!x)autoOff();
+}
+function autoOff(){autoT=-1;$('auto').textContent='Auto run';$('auto').setAttribute('aria-pressed',false)}
+function neutral(x){neu=x;$('neu').setAttribute('aria-pressed',x)}
+let nNow=false;
+function test(dt){
+  let g=gasP,b=brakeP;nNow=neu;
+  if(autoT>=0){autoT+=dt;const p=autoRun(autoT);if(p)[g,b,nNow]=p;else autoOff()}
+  if(!tOn)g=0;
+  if(S.mode==='ship')nNow=false;
+  thr+=(g-thr)*(1-Math.exp(-dt*14));
+  const pw=CFG[S.mode].pw;
+  v=cl(v+(15*pw*(nNow?0:thr)*(1-v/265)-(v>0?1.2+v*.018:0)*(1-thr)-b*36)*dt,0,250);
+  for(const [id,x] of[['gas',thr],['brake',b]])$(id).style.transform=`rotateX(${26*x}deg)`;
 }
 function step(now){
   const dt=Math.min(.05,(now-last)/1000||0);last=now;
@@ -222,28 +266,47 @@ function step(now){
     v+=(gps.v===0&&gps.acc<=0?0-v:want-v)*(1-Math.exp(-dt*2.6));if(v<.4)v=0;
     const g=blip>0?.7:!fresh||v<1?0:gps.acc<-1.5?0:cl(.13+v*.0016+gps.acc/10,0,1);blip-=dt;
     thr+=(g-thr)*(1-Math.exp(-dt*5));
-  }else{v=0;thr=0}
+  }else if(tab==='test')test(dt);else{v=0;thr=0}
   const c=CFG[S.mode];let target;
-  if(S.mode==='ship')target=on?cl(8+v*.42+thr*22,0,100):0;
+  if(S.mode==='ship')target=on||tOn?cl(8+v*.42+thr*22,0,100):0;
   else{const rr=v/TOP[gear]*c.red;
     if(shiftT<=0){if(rr>c.red*(.4+.5*thr)&&gear<5){gear++;shiftT=.22}else if(rr<c.red*.2&&gear>0){gear--;shiftT=.12}}
-    target=on?Math.max(c.idle,v/TOP[gear]*c.red,gear===0?c.idle+thr*2600:0):0}
-  shiftT-=dt;rpm+=(target-rpm)*(1-Math.exp(-dt*(shiftT>0?18:quick?15:8)));
+    target=on||tOn?Math.max(c.idle,v/TOP[gear]*c.red,gear===0?c.idle+thr*2600:0):0;
+    if(tOn&&nNow){target=c.idle+thr*(c.red*1.04-c.idle);if(rpm>c.red*.985&&shiftT<=0)shiftT=.07;if(shiftT>0)target=c.red*.9}}
+  shiftT-=dt;rpm+=(target-rpm)*(1-Math.exp(-dt*(tOn&&nNow?(target>rpm?7:3.6):shiftT>0?18:quick||tOn?15:8)));
   if(ctx)sound(rpm,thr,shiftT>0,v);
   $('needle').setAttribute('transform',`rotate(${-130+260*cl(rpm/(S.mode==='ship'?100:c.max*1000),0,1)} 150 150)`);
-  $('spd').textContent=Math.round(v);$('gear').textContent=!on?'P':S.mode==='ship'?'∞':v<1?'N':gear+1;
-  $('sens').textContent=!on?'':quick?'Sürətli reaksiya işləyir':performance.now()-mo.t<300?'Sensor istiqaməti öyrənir':'Yalnız GPS';
+  $('spd').textContent=Math.round(v);$('gear').textContent=!on&&!tOn?'P':S.mode==='ship'?'∞':v<1||tOn&&nNow?'N':gear+1;
+  $('sens').textContent=!on?'':quick?'Fast response is on':performance.now()-mo.t<300?'Sensor is learning direction':'GPS only';
   if(T){T.s=(Date.now()-T.a)/1000;$('lk').textContent=az(T.m/1000);$('lt').textContent=Math.floor(T.s/60);$('ls').textContent=Math.floor(T.w/60);if(now-saved>10000){saved=now;put('es-now',T)}}
   requestAnimationFrame(step);
 }
 const save=()=>put('es-set',S);
-function mode(m){S.mode=m in CFG?m:'m4';root.dataset.m=S.mode;for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.v===S.mode);ticks();save()}
-$('modes').onclick=e=>{if(e.target.dataset.v)mode(e.target.dataset.v)};
+const names=Object.entries(CFG).map(([k,c])=>`<button data-v="${k}">${c.n}</button>`).join('');$('modes').innerHTML=names;
+function mode(m){
+  const old=S.mode;S.mode=m in CFG?m:'m4';const c=CFG[S.mode];['--bg','--ink','--face','--hot'].forEach((k,i)=>root.style.setProperty(k,c.c[i]));
+  for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.v===S.mode);
+  rpm=on||tOn?c.idle:0;if(ctx&&old!==S.mode)load();ticks();save();
+}
+$('modes').onclick=e=>{const m=e.target.dataset.v;if(m)mode(m)};
+function view(t){if(t!=='test'){power(false);neutral(false)}tab=t;document.body.className=t;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===t)}
+$('tabs').onclick=e=>{if(e.target.dataset.v)view(e.target.dataset.v)};
+$('ign').onclick=()=>power(!tOn);
+$('neu').onclick=()=>{autoOff();neutral(!neu);if(neu){v=0;gear=0;power(true)}};
+$('auto').onclick=()=>{if(autoT>=0)return autoOff();neutral(false);power(true);v=0;gear=0;autoT=0;$('auto').textContent='Stop run';$('auto').setAttribute('aria-pressed',true)};
+for(const [id,f] of[['gas',x=>gasP=x],['brake',x=>brakeP=x]]){const el=$(id);let top=0,h=1;
+  const at=e=>f(cl(.35+.8*(e.clientY-top)/h,.35,1));
+  el.onpointerdown=e=>{const q=el.getBoundingClientRect();top=q.top;h=q.height;el.setPointerCapture(e.pointerId);if(autoT>=0)autoOff();if(!tOn&&id==='gas')power(true);at(e)};
+  el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))at(e)};
+  el.onpointerup=el.onpointercancel=el.onlostpointercapture=()=>f(0);
+  el.onclick=()=>{if(ctx&&tOn)ctx.resume()};el.oncontextmenu=e=>e.preventDefault();
+  el.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(id==='gas'&&!tOn)power(true);f(1)}};el.onkeyup=el.onblur=()=>f(0);
+}
 $('go').onclick=()=>on?stop():start();
-$('trips').onclick=e=>{const b=e.target,d=b.dataset.d;if(!d)return;if(b.dataset.ok){trips=trips.filter(t=>t.a!==+d);put('es-trips',trips);list()}else{b.dataset.ok=1;b.textContent='Silinsin? Yenə bas'}};
+$('trips').onclick=e=>{const b=e.target,d=b.dataset.d;if(!d)return;if(b.dataset.ok){trips=trips.filter(t=>t.a!==+d);put('es-trips',trips);list()}else{b.dataset.ok=1;b.textContent='Tap again to delete'}};
 for(const k of['vol','rough','l100','price']){$(k).value=S[k];$(k).oninput=e=>{const x=parseFloat(e.target.value);if(Number.isFinite(x)&&x>=0){S[k]=x;save();gainNow();if(k==='l100'||k==='price')list()}}}
 for(const k of['mix']){$(k).checked=S[k];$(k).onchange=e=>{S[k]=e.target.checked;save()}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on){ctx.resume();wake()}else if(T)put('es-now',T)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&tOn){gasP=brakeP=0;power(false)}if(!document.hidden&&on){ctx.resume();wake()}else if(T)put('es-now',T)});
 const cut=get('es-now',null);if(cut)keep(cut);
-mode(S.mode);list();requestAnimationFrame(step);
+mode(S.mode);view('drive');list();requestAnimationFrame(step);
 }</script></body></html>

@@ -50,10 +50,11 @@ input[type=number]{width:100%;min-height:46px;font-size:17px;border:2px solid va
 <text id="spd" x="150" y="160" font-size="44" font-weight="800">0</text><text x="150" y="180" font-size="14">km/saat</text>
 <text id="gear" x="150" y="238" font-size="24" font-weight="800">N</text><text id="unit" x="150" y="258" font-size="13">dövr/dəq × 1000</text></svg>
 <p id="msg" role="status"></p>
+<p id="sens" style="text-align:center;margin:0;font-size:14px;min-height:20px"></p>
 <div class="live sum"><div><b id="lk">0,0</b>km</div><div><b id="lt">0</b>dəqiqə</div><div><b id="ls">0</b>dəq. dayanma</div></div>
 <button id="go" style="margin-top:12px">Gedişi başlat</button>
 <div class="idle">
-<p>Telefonu tutacağa qoy, gedişi maşın dayanarkən başlat. Ekran açıq qalmalıdır: kilidlənsə, səs və qeyd dayanır.</p>
+<p>Telefonu tutacağa möhkəm bərkit, gedişi maşın dayanarkən başlat. Hərəkət icazəsi istəsə, icazə ver: səsin gecikməsini azaldır. Ekran açıq qalmalıdır: kilidlənsə, səs və qeyd dayanır.</p>
 <h2>Bu ay</h2><div class="sum"><div><b id="mk">0</b>km</div><div><b id="mc">$0</b>yanacaq, təxmini</div><div><b id="mn">0</b>gediş</div></div>
 <h2>Gedişlər</h2><div id="trips"></div>
 <h2>Ayarlar</h2>
@@ -70,6 +71,7 @@ const TOP=[45,80,120,165,215,260],CFG={v8:{idle:750,red:6500,max:7},turbo:{idle:
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x));return true}catch{return false}};
 const S={mode:'m4',vol:85,rough:75,mix:true,l100:5.9,price:1.6,...get('es-set',{})};
 let trips=get('es-trips',[]),T=null,ctx,A,on=false,v=0,gear=0,rpm=0,shiftT=0,thr=0,last=0,lastThr=0,boost=0;
+let mo={C:[0,0,0],E:0,a:0,t:0,buf:[],f:null,g:null,bias:0},vh=[];
 let gps={v:0,acc:0,t:0},fix=null,watch=null,lock=null,blip=0,saved=0;
 // One loop holds many engine cycles; playback rate then follows the revs.
 function loop(ref,amps,off,f1,f2,dec,noise){
@@ -155,6 +157,24 @@ function list(){
     return`<div class="trip"><svg viewBox="0 0 86 86" role="img" aria-label="Marşrut">${route(t.p)}</svg><b>${az(k)} km, ${Math.round(t.s/60)} dəq</b><span>${day(t.a)}. Orta ${Math.round(k/(mv/3600))} km/saat, dayanma ${Math.round(t.w/60)} dəq, yanacaq təxminən $${az(cost(k),2)}</span><button data-d="${t.a}">Sil</button></div>`}).join(''):'<p>Hələ gediş yoxdur. İlk gediş bitəndə marşrutu, vaxtı və xərci burada görünəcək.</p>';
 }
 const gainNow=()=>{if(ctx)set(A.master.gain,(S.vol/100)**1.5*.6*1,.08)};
+// The phone's accelerometer reacts at once; GPS then corrects the speed. The mount's angle is unknown,
+// so the forward direction is learned by comparing sensor readings with GPS speed changes.
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(...a);
+function onMotion(e){
+  const q=e.acceleration,w=e.accelerationIncludingGravity;if(!on||!q||q.x==null||!w||w.x==null)return;
+  const now=performance.now(),dt=mo.t?cl((now-mo.t)/1000,0,.1):0;mo.t=now;
+  const a=[q.x,q.y,q.z],G0=[w.x-q.x,w.y-q.y,w.z-q.z],n=len(G0);if(n<5)return;
+  const u=G0.map(x=>x/n),k=dot(a,u),h=a.map((x,i)=>x-k*u[i]);mo.g=u;
+  mo.buf.push([Date.now(),h]);while(mo.buf.length&&mo.buf[0][0]<Date.now()-5000)mo.buf.shift();
+  if(mo.f)mo.a+=(dot(h,mo.f)-mo.bias-mo.a)*(1-Math.exp(-dt/.1));
+}
+function learn(t0,t1,acc){
+  const b=mo.buf.filter(x=>x[0]>t0&&x[0]<=t1);if(b.length<5||Math.abs(acc)<.35)return;
+  const m=[0,1,2].map(i=>b.reduce((s,x)=>s+x[1][i],0)/b.length);
+  mo.C=mo.C.map((x,i)=>x*.96+m[i]*acc);mo.E=mo.E*.96+len(m)*Math.abs(acc);
+  const L=len(mo.C);mo.f=mo.E>1.2&&L/mo.E>.65?mo.C.map(x=>x/L):null;
+}
+const fast=()=>!!mo.f&&performance.now()-mo.t<300;
 function onFix(g){
   const c=g.coords,n={la:c.latitude,lo:c.longitude,t:g.timestamp};
   if(!on||!T)return;
@@ -162,7 +182,10 @@ function onFix(g){
   if(!fix){fix=n;T.p.push([+n.la.toFixed(5),+n.lo.toFixed(5)]);$('msg').textContent='';return}
   const dt=(n.t-fix.t)/1000;if(dt<.2)return;
   const d=dist(fix,n);let sp=c.speed!=null&&c.speed>=0?c.speed:d/dt;if(sp<.7)sp=0;if(sp>70)return;
-  const kmh=sp*3.6;gps.acc=dt<4?gps.acc*.35+.65*(kmh-gps.v)/dt:0;gps.v=kmh;gps.t=performance.now();
+  const kmh=sp*3.6;
+  if(dt<4)learn(fix.t-300,n.t-300,(kmh-gps.v)/3.6/dt);
+  if(fast()&&vh.length){let p=vh[0];for(const x of vh)if(x[0]<=n.t-300)p=x;const er=kmh-p[1];v=Math.max(0,v+er*.45);for(const x of vh)x[1]+=er*.45;mo.bias=cl(mo.bias-er/3.6*.03,-.5,.5)}
+  gps.acc=dt<4?gps.acc*.35+.65*(kmh-gps.v)/dt:0;gps.v=kmh;gps.t=performance.now();
   if(sp>0||d>40)T.m+=d;if(sp===0)T.w+=Math.min(dt,30);
   const q=T.p[T.p.length-1];if(dist({la:q[0],lo:q[1]},n)>30){T.p.push([+n.la.toFixed(5),+n.lo.toFixed(5)]);if(T.p.length>400)T.p=T.p.filter((_,i,a)=>i%2===0||i===a.length-1)}
   fix=n;$('msg').textContent='';
@@ -172,6 +195,8 @@ const wake=async()=>{try{if(on)lock=await navigator.wakeLock.request('screen')}c
 function start(){
   try{if(navigator.audioSession)navigator.audioSession.type=S.mix?'ambient':'playback'}catch{}
   if(!ctx)build();ctx.resume();on=true;gainNow();blip=.45;v=0;gear=0;gps={v:0,acc:0,t:0};fix=null;
+  mo={...mo,C:[0,0,0],E:0,a:0,t:0,buf:[],f:null,bias:0};vh=[];
+  try{const M=window.DeviceMotionEvent;if(M?.requestPermission)M.requestPermission().then(x=>{if(x==='granted')addEventListener('devicemotion',onMotion)}).catch(()=>{});else addEventListener('devicemotion',onMotion)}catch{}
   T={a:Date.now(),s:0,m:0,w:0,p:[]};root.classList.add('run');$('go').textContent='Gedişi bitir';
   $('msg').textContent='GPS siqnalı axtarılır';scrollTo(0,0);
   if(navigator.geolocation)watch=navigator.geolocation.watchPosition(onFix,gpsErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});else $('msg').textContent='Bu brauzerdə GPS yoxdur';
@@ -179,13 +204,19 @@ function start(){
 }
 function keep(t){if(t&&t.m>=100){trips=[t,...trips.filter(x=>x.a!==t.a)].slice(0,300);while(!put('es-trips',trips)&&trips.length>1)trips.pop()}try{localStorage.removeItem('es-now')}catch{}}
 function stop(){
-  T.s=(Date.now()-T.a)/1000;const done=T;on=false;T=null;if(watch!=null)navigator.geolocation.clearWatch(watch);lock?.release?.().catch(()=>{});lock=null;
+  T.s=(Date.now()-T.a)/1000;const done=T;on=false;T=null;removeEventListener('devicemotion',onMotion);if(watch!=null)navigator.geolocation.clearWatch(watch);lock?.release?.().catch(()=>{});lock=null;
   root.classList.remove('run');$('go').textContent='Gedişi başlat';keep(done);list();
   $('msg').textContent=done.m>=100?'Gediş saxlandı':'100 metrdən qısa gediş saxlanmadı';
 }
 function step(now){
   const dt=Math.min(.05,(now-last)/1000||0);last=now;
-  if(on){
+  const quick=on&&fast();
+  if(quick){
+    v=Math.max(0,v+mo.a*3.6*dt);if(gps.v===0&&mo.a<.25)v+=(0-v)*(1-Math.exp(-dt*4));if(v<.4&&mo.a<.25)v=0;
+    vh.push([Date.now(),v]);while(vh.length>400||vh[0][0]<Date.now()-4000)vh.shift();
+    const g=blip>0?.7:mo.a<-.4?0:v<1&&mo.a<.25?0:cl(.13+v*.0016+mo.a/2.8,0,1);blip-=dt;
+    thr+=(g-thr)*(1-Math.exp(-dt*14));
+  }else if(on){
     const age=(now-gps.t)/1000,fresh=gps.t&&age<4;
     const want=cl(gps.v+(fresh?gps.acc*Math.min(age+.5,1.4):0),0,250);
     v+=(gps.v===0&&gps.acc<=0?0-v:want-v)*(1-Math.exp(-dt*2.6));if(v<.4)v=0;
@@ -197,10 +228,11 @@ function step(now){
   else{const rr=v/TOP[gear]*c.red;
     if(shiftT<=0){if(rr>c.red*(.4+.5*thr)&&gear<5){gear++;shiftT=.22}else if(rr<c.red*.2&&gear>0){gear--;shiftT=.12}}
     target=on?Math.max(c.idle,v/TOP[gear]*c.red,gear===0?c.idle+thr*2600:0):0}
-  shiftT-=dt;rpm+=(target-rpm)*(1-Math.exp(-dt*(shiftT>0?16:8)));
+  shiftT-=dt;rpm+=(target-rpm)*(1-Math.exp(-dt*(shiftT>0?18:quick?15:8)));
   if(ctx)sound(rpm,thr,shiftT>0,v);
   $('needle').setAttribute('transform',`rotate(${-130+260*cl(rpm/(S.mode==='ship'?100:c.max*1000),0,1)} 150 150)`);
   $('spd').textContent=Math.round(v);$('gear').textContent=!on?'P':S.mode==='ship'?'∞':v<1?'N':gear+1;
+  $('sens').textContent=!on?'':quick?'Sürətli reaksiya işləyir':performance.now()-mo.t<300?'Sensor istiqaməti öyrənir':'Yalnız GPS';
   if(T){T.s=(Date.now()-T.a)/1000;$('lk').textContent=az(T.m/1000);$('lt').textContent=Math.floor(T.s/60);$('ls').textContent=Math.floor(T.w/60);if(now-saved>10000){saved=now;put('es-now',T)}}
   requestAnimationFrame(step);
 }
